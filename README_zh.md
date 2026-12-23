@@ -13,13 +13,13 @@ Mjlab 结合了 [Isaac Lab](https://github.com/isaac-sim/IsaacLab) 的成熟高�
 
 | GO2                              | G1                             | H1_2                               | G1_mimic                          |
 |----------------------------------|--------------------------------|------------------------------------|-----------------------------------|
-| ![go2](doc/gif/go2-velocity.gif) | ![g1](doc/gif/g1-velocity.gif) | ![h1_2](doc/gif/h1_2-velocity.gif) | ![g1_mimic](doc/gif/g1-mimic.gif) |
+| ![go2](docs/gif/go2-velocity.gif) | ![g1](docs/gif/g1-velocity.gif) | ![h1_2](docs/gif/h1_2-velocity.gif) | ![g1_mimic](docs/gif/g1-mimic.gif) |
 
 **实物**
 
 | GO2                                                    | G1                                                    | H1_2           | G1_mimic                                           |
 |--------------------------------------------------------|-------------------------------------------------------|-----------------------------------------------------------|----------------------------------------------------|
-| <img src="doc/gif/go2-velocity-real.gif" width="300"/> | <img src="doc/gif/g1-velocity-real.gif" width="300"/> | <img src="doc/gif/h1_2-velocity-real.gif" width="300"/> | <img src="doc/gif/g1-mimic-real.gif" width="300"/> |
+| <img src="docs/gif/go2-velocity-real.gif" width="300"/> | <img src="docs/gif/g1-velocity-real.gif" width="300"/> | <img src="docs/gif/h1_2-velocity-real.gif" width="300"/> | <img src="docs/gif/g1-mimic-real.gif" width="300"/> |
 
 ### H2X SuperMimic —— 全身动作跟踪
 
@@ -29,14 +29,14 @@ Mjlab 结合了 [Isaac Lab](https://github.com/isaac-sim/IsaacLab) 的成熟高�
 
 | 跳步 Skip | 出拳 Punch |
 |---|---|
-| [![跳步](doc/gif/supermimic/03_skip.gif)](doc/gif/supermimic/03_skip.mp4) | [![出拳](doc/gif/supermimic/06_punch.gif)](doc/gif/supermimic/06_punch.mp4) |
+| [![跳步](docs/gif/supermimic/03_skip.gif)](docs/gif/supermimic/03_skip.mp4) | [![出拳](docs/gif/supermimic/06_punch.gif)](docs/gif/supermimic/06_punch.mp4) |
 
 左侧为 MuJoCo 中的参考动作，右侧为同一个策略在 H2X 实物上运行的效果。
 **更多视频和完整说明见 [`supermimic` 分支](https://github.com/unitreerobotics/unitree_rl_mjlab/tree/supermimic)。**
 
 ## 📦 安装配置
 
-安装和配置步骤请参考 [setup.md](doc/setup_zh.md)
+安装和配置步骤请参考 [setup.md](docs/setup_zh.md)
 
 当前版本使用 **mjlab v1.6.0**，对应 MuJoCo / MuJoCo-Warp 3.11 和 RSL-RL 5.4.2。
 从旧环境升级时，在项目根目录执行 `python -m pip install --upgrade -e .`。
@@ -59,13 +59,13 @@ Python 支持 3.10–3.13，推荐使用 3.11。
 运行以下命令进行速度跟踪训练：
 
 ```bash
-python scripts/train.py Unitree-G1-Flat --env.scene.num-envs=4096
+python runtime/train.py Unitree-G1-Flat --env.scene.num-envs=4096
 ```
 
 多 GPU 训练：使用 --gpu-ids 扩展到多块 GPU：
 
 ```bash
-python scripts/train.py Unitree-G1-Flat \
+python runtime/train.py Unitree-G1-Flat \
   --gpu-ids '[0, 1]' \
   --env.scene.num-envs=4096
 ```
@@ -78,7 +78,7 @@ python scripts/train.py Unitree-G1-Flat \
   - Unitree-A2-Flat
   - Unitree-R1-Flat
 
-  可运行 `python scripts/list_envs.py` 查看全部已注册的训练环境（包括 Rough 地形、AS2、H2、H2X 及全部模仿任务等）。
+  可运行 `python runtime/list_envs.py` 查看全部已注册的训练环境（包括 Rough 地形、AS2、H2、H2X 及全部模仿任务等）。
 
 - 训练默认使用 TensorBoard 记录日志（保存在 `logs/rsl_rl/...`），可通过 `tensorboard --logdir logs/rsl_rl` 查看曲线。
 
@@ -100,7 +100,7 @@ python scripts/train.py Unitree-G1-Flat \
 将准备好的 csv 格式的动作文件保存在 `src/assets/motions/g1/` 目录下，执行下面的指令将其转为训练可用的 npz 文件：
 
 ```bash
-python scripts/csv_to_npz.py \
+python runtime/csv_to_npz.py \
 --input-file src/assets/motions/g1/dance1_subject2.csv \
 --output-name dance1_subject2.npz \
 --input-fps 30 \
@@ -115,7 +115,7 @@ python scripts/csv_to_npz.py \
 确保有可用的npz文件之后，执行以下指令进行训练：
 
 ```bash
-python scripts/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --env.scene.num-envs=4096
+python runtime/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --env.scene.num-envs=4096
 ```
 
 可用任务:
@@ -147,12 +147,12 @@ python scripts/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=sr
 
 查看速度跟踪训练效果：
 ```bash
-python scripts/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-xx-xx_xx-xx-xx/model_xx.pt
+python runtime/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-xx-xx_xx-xx-xx/model_xx.pt
 ```
 
 查看动作模仿训练效果：
 ```bash
-python scripts/play.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --checkpoint_file=logs/rsl_rl/g1_tracking/2026-xx-xx_xx-xx-xx/model_xx.pt
+python runtime/play.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --checkpoint_file=logs/rsl_rl/g1_tracking/2026-xx-xx_xx-xx-xx/model_xx.pt
 ```
 
 **说明**：
@@ -199,7 +199,7 @@ cmake .. && make
 编译unitree_mujoco：
 
 ```bash
-cd simulate
+cd simulator
 mkdir build && cd build
 cmake .. && make -j8
 ```
@@ -207,10 +207,10 @@ cmake .. && make -j8
 启动仿真器(注意此处需连接上手柄才能启动)：
 
 ```bash
-./simulate/build/unitree_mujoco
+./simulator/build/unitree_mujoco
 ```
 
-可在 `simulate/config.yaml` 中选择对应机器人
+可在 `simulator/config.yaml` 中选择对应机器人
 
 启动仿真控制程序：
 
@@ -245,4 +245,4 @@ cd deploy/robots/g1/build
 
 ## 📄  许可证
 
-本项目基于 [Apache License 2.0](LICENSE) 发布。第三方组件与动作数据沿用其原有许可证，详见 [doc/license](doc/license)。
+本项目基于 [Apache License 2.0](LICENSE) 发布。第三方组件与动作数据沿用其原有许可证，详见 [docs/license](docs/license)。

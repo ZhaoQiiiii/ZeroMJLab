@@ -14,13 +14,13 @@ and sim-to-real deployment.
 
 | GO2                              | G1                             | H1_2                               | G1_mimic                          |
 |----------------------------------|--------------------------------|------------------------------------|-----------------------------------|
-| ![go2](doc/gif/go2-velocity.gif) | ![g1](doc/gif/g1-velocity.gif) | ![h1_2](doc/gif/h1_2-velocity.gif) | ![g1_mimic](doc/gif/g1-mimic.gif) |
+| ![go2](docs/gif/go2-velocity.gif) | ![g1](docs/gif/g1-velocity.gif) | ![h1_2](docs/gif/h1_2-velocity.gif) | ![g1_mimic](docs/gif/g1-mimic.gif) |
 
 **Real robot**
 
 | GO2                                                    | G1                                                    | H1_2           | G1_mimic                                           |
 |--------------------------------------------------------|-------------------------------------------------------|-----------------------------------------------------------|----------------------------------------------------|
-| <img src="doc/gif/go2-velocity-real.gif" width="300"/> | <img src="doc/gif/g1-velocity-real.gif" width="300"/> | <img src="doc/gif/h1_2-velocity-real.gif" width="300"/> | <img src="doc/gif/g1-mimic-real.gif" width="300"/> |
+| <img src="docs/gif/go2-velocity-real.gif" width="300"/> | <img src="docs/gif/g1-velocity-real.gif" width="300"/> | <img src="docs/gif/h1_2-velocity-real.gif" width="300"/> | <img src="docs/gif/g1-mimic-real.gif" width="300"/> |
 
 ### H2X SuperMimic — whole-body motion tracking
 
@@ -31,14 +31,14 @@ trained models and the deployment program, so you can deploy the included polici
 
 | Skip | Punch |
 |---|---|
-| [![Skip](doc/gif/supermimic/03_skip.gif)](doc/gif/supermimic/03_skip.mp4) | [![Punch](doc/gif/supermimic/06_punch.gif)](doc/gif/supermimic/06_punch.mp4) |
+| [![Skip](docs/gif/supermimic/03_skip.gif)](docs/gif/supermimic/03_skip.mp4) | [![Punch](docs/gif/supermimic/06_punch.gif)](docs/gif/supermimic/06_punch.mp4) |
 
 Left: reference motion in MuJoCo; right: the same policy on the real H2X.
 **More videos and the full guide are on the [`supermimic` branch](https://github.com/unitreerobotics/unitree_rl_mjlab/tree/supermimic).**
 
 ## 📦 Installation and Configuration
 
-Please refer to [setup.md](doc/setup_en.md) for installation and configuration steps.
+Please refer to [setup.md](docs/setup_en.md) for installation and configuration steps.
 
 This version targets **mjlab v1.6.0**, MuJoCo / MuJoCo-Warp 3.11, and RSL-RL 5.4.2.
 Upgrade an existing environment with `python -m pip install --upgrade -e .` from the repository root.
@@ -61,13 +61,13 @@ The basic workflow for using reinforcement learning to achieve motion control is
 Run the following command to train a velocity tracking policy:
 
 ```bash
-python scripts/train.py Unitree-G1-Flat --env.scene.num-envs=4096
+python runtime/train.py Unitree-G1-Flat --env.scene.num-envs=4096
 ```
 
 Multi-GPU Training: Scale to multiple GPUs using --gpu-ids:
 
 ```bash
-python scripts/train.py Unitree-G1-Flat \
+python runtime/train.py Unitree-G1-Flat \
   --gpu-ids '[0, 1]' \
   --env.scene.num-envs=4096
 ```
@@ -80,7 +80,7 @@ python scripts/train.py Unitree-G1-Flat \
   - Unitree-A2-Flat
   - Unitree-R1-Flat
 
-  Run `python scripts/list_envs.py` to list all registered training environments (including rough terrain, AS2, H2, H2X, and all tracking tasks).
+  Run `python runtime/list_envs.py` to list all registered training environments (including rough terrain, AS2, H2, H2X, and all tracking tasks).
 
 - Training logs are recorded with TensorBoard by default (`logs/rsl_rl/...`). View curves with `tensorboard --logdir logs/rsl_rl`.
 
@@ -102,7 +102,7 @@ Train a Unitree G1 to mimic reference motion sequences.
 Prepare csv motion files in `src/assets/motions/g1/` and convert them to npz format:
 
 ```bash
-python scripts/csv_to_npz.py \
+python runtime/csv_to_npz.py \
 --input-file src/assets/motions/g1/dance1_subject2.csv \
 --output-name dance1_subject2.npz \
 --input-fps 30 \
@@ -117,7 +117,7 @@ python scripts/csv_to_npz.py \
 After generating the NPZ file, launch imitation training:
 
 ```bash
-python scripts/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --env.scene.num-envs=4096
+python runtime/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --env.scene.num-envs=4096
 ```
 
 Available tasks:
@@ -149,12 +149,12 @@ To visualize policy behavior in MuJoCo:
 
 Velocity tracking:
 ```bash
-python scripts/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-xx-xx_xx-xx-xx/model_xx.pt
+python runtime/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-xx-xx_xx-xx-xx/model_xx.pt
 ```
 
 Motion imitation:
 ```bash
-python scripts/play.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --checkpoint_file=logs/rsl_rl/g1_tracking/2026-xx-xx_xx-xx-xx/model_xx.pt
+python runtime/play.py Unitree-G1-Tracking-No-State-Estimation --motion_file=src/assets/motions/g1/dance1_subject2.npz --checkpoint_file=logs/rsl_rl/g1_tracking/2026-xx-xx_xx-xx-xx/model_xx.pt
 ```
 
 **Note**：
@@ -204,7 +204,7 @@ to prevent abnormal behaviors on the physical robot. This framework has already 
 Build unitree_mujoco：
 
 ```bash
-cd simulate
+cd simulator
 mkdir build && cd build
 cmake .. && make -j8
 ```
@@ -212,10 +212,10 @@ cmake .. && make -j8
 Launch the simulator (note that a gamepad must be connected):
 
 ```bash
-./simulate/build/unitree_mujoco
+./simulator/build/unitree_mujoco
 ```
 
-You can select the corresponding robot in `simulate/config.yaml`
+You can select the corresponding robot in `simulator/config.yaml`
 
 Launch the simulation control program:
 
@@ -251,4 +251,4 @@ This project would not be possible without the contributions of the following re
 ## 📄  License
 
 This project is released under the [Apache License 2.0](LICENSE). Third-party
-components and motion data keep their original licenses, see [doc/license](doc/license).
+components and motion data keep their original licenses, see [docs/license](docs/license).
